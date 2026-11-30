@@ -18,8 +18,12 @@ The static experience and local customization work in Vite. Admin login APIs are
 3. Set `SESSION_SECRET` to a long random secret (for example, output from `openssl rand -hex 32`). Never commit either value.
 4. Redeploy. Login is verified server-side, uses a signed HttpOnly/SameSite=Strict cookie, and applies a per-instance attempt limit.
 
-## Customization and storage
+## Shared customization and media storage
 
-The discreet Admin/Edit control opens the private editor after server verification. Text, memories, letters, notes, relationship date and soundtrack settings are automatically persisted in browser localStorage. Uploaded photos and audio are encoded in local browser storage; this works without a backend storage account but is device/browser-specific and subject to browser quota. Changes do not sync to other devices. Avoid very large media files. The reset action restores sample content after confirmation.
+The Admin/Edit control opens the private editor after server-side verification. Shared copy, memories, letters, notes, relationship date, and media URLs are saved in a single Vercel Blob JSON document. Uploaded photos and audio are uploaded to Vercel Blob as public media so all site visitors can see them. Public visitors load the same shared content from `/api/content`; only a valid admin session may save it.
+
+To enable shared storage on Vercel, open the `you-n-meee` project → **Storage** → **Create Database** / **Blob** → create a Blob store and connect it to this project. Vercel injects `BLOB_READ_WRITE_TOKEN`; then redeploy. Until the Blob store is connected, the page falls back to sample content and the editor shows that shared storage needs setup. Local browser storage is retained only as a backup/migration source, not as the public site's source of truth. Media uploads are limited to 25 MB per file.
+
+Initial photo cards use royalty-free Unsplash image URLs as replaceable visual examples. Replace them with your own photographs from the editor.
 
 Initial photo cards use royalty-free Unsplash image URLs as replaceable visual examples. Replace them with your own photographs from the editor.
