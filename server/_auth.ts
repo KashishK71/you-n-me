@@ -1,4 +1,4 @@
-import type { VercelRequest,VercelResponse } from './types';import{createHmac,timingSafeEqual,scryptSync}from'node:crypto';
+import type { VercelRequest,VercelResponse } from './types.js';import{createHmac,timingSafeEqual,scryptSync}from'node:crypto';
 export function cookie(req:VercelRequest,name:string){const raw=req.headers.cookie||'';return raw.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||''}
 export function sessionValid(req:VercelRequest){const token=cookie(req,'universe_session'),secret=process.env.SESSION_SECRET;if(!token||!secret)return false;const [exp,sig]=token.split('.');if(!exp||!sig||Number(exp)<Date.now())return false;const expected=createHmac('sha256',secret).update(exp).digest('hex');try{return timingSafeEqual(Buffer.from(sig,'hex'),Buffer.from(expected,'hex'))}catch{return false}}
 export function setSession(res:VercelResponse){const exp=String(Date.now()+8*60*60*1000),sig=createHmac('sha256',process.env.SESSION_SECRET!).update(exp).digest('hex');res.setHeader('Set-Cookie',`universe_session=${exp}.${sig}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`)}
