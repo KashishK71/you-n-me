@@ -1,0 +1,1 @@
+import type{VercelRequest,VercelResponse}from'../types';import{sessionValid}from'../_auth';export default function handler(req:VercelRequest,res:VercelResponse){res.setHeader('Cache-Control','no-store');if(req.method!=='GET')return res.status(405).end();return sessionValid(req)?res.status(200).json({ok:true}):res.status(401).json({ok:false})}
